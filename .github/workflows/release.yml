@@ -1,0 +1,37 @@
+name: Build & Release PitWall
+
+# Draait automatisch wanneer je een versie-tag pusht, bijv.:
+#   git tag v1.1
+#   git push origin v1.1
+# GitHub bouwt dan de app op een Mac-server, maakt de DMG en publiceert
+# een release met de DMG als download. Collega's halen 'm op via
+# de Releases-pagina van de repo.
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v4
+
+      - name: Bouwen
+        run: |
+          chmod +x scripts/*.sh
+          ./scripts/build.sh
+
+      - name: DMG maken
+        run: ./scripts/make_dmg.sh
+
+      - name: Release publiceren met DMG
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/PitWall.dmg
+          generate_release_notes: true
